@@ -1,0 +1,10 @@
+{
+  "name": "Phnom Penh IELTS Speaking Examiner & Diagnostic Bot",
+  "description": "Official Cambridge-standard IELTS Speaking mocks with instant band scoring, pronunciation breakdowns, and diagnostic evaluations in Phnom Penh.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "user": {
+      "title": "User Profile",
+      "description": "Registered students with diagnostic test count tracking and subscription tier details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Secure firebase authentication user ID" },
+        "email": { "type": "string", "description": "The student email address" },
+        "displayName": { "type": "string", "description": "Display name of the candidate" },
+        "photoURL": { "type": "string", "description": "User avatar profile photo reference" },
+        "testCount": { "type": "integer", "description": "Current lifetime test evaluation count" },
+        "isSubscribed": { "type": "boolean", "description": "Subscription status indicating whether student has upgraded to the $5/month unlimited access tier" },
+        "updatedAt": { "type": "integer", "description": "UTC timestamp of the last activity block sync" }
+      },
+      "required": ["uid", "email", "testCount", "isSubscribed", "updatedAt"]
+    },
+    "diagnostic_log": {
+      "title": "Evaluated Speaking Test Log",
+      "description": "Detailed Cambridge IELTS scoring metrics, corrections, and original transcript logs for diagnostic reviews.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "A unique evaluation record identifier" },
+        "userId": { "type": "string", "description": "UID of the candidate who owns the transcript" },
+        "timestamp": { "type": "integer", "description": "Submission and grading completion timestamp" },
+        "question": { "type": "string", "description": "The actual examiner prompt text presented" },
+        "part": { "type": "integer", "description": "Speaking module section identifier (Part 1, 2, or 3)" },
+        "feedback": {
+          "type": "object",
+          "description": "Grading rubric scores, strengths, improvement mishaps, suggestions and model band-9 response text"
+        }
+      },
+      "required": ["id", "userId", "timestamp", "question", "part", "feedback"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "User account and usage thresholds"
+    },
+    "/users/{userId}/tests/{testId}": {
+      "schema": "diagnostic_log",
+      "description": "Lifetime evaluated IELTS speaking test results and transcripts for the user"
+    }
+  }
+}
