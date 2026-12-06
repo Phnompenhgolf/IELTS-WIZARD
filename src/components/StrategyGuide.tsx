@@ -1,9 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { STRATEGY_STEPS, IELTS_CRITERIA_EXPLANATION } from '../data/ieltsQuestions';
-import { Award, Zap, AlertTriangle, Lightbulb, Compass } from 'lucide-react';
+import { Award, Zap, AlertTriangle, Lightbulb, Compass, FileText, Printer } from 'lucide-react';
 import { motion } from 'motion/react';
+import Part2WorksheetModal from './Part2WorksheetModal';
 
-export default function StrategyGuide() {
+interface StrategyGuideProps {
+  onNavigateToOre?: () => void;
+}
+
+export default function StrategyGuide({ onNavigateToOre }: StrategyGuideProps) {
+  const [showWorksheetModal, setShowWorksheetModal] = useState(false);
   return (
     <div className="space-y-12 py-4">
       {/* Introduction Banner */}
@@ -20,9 +26,19 @@ export default function StrategyGuide() {
           <h2 className="font-sans text-3xl font-extrabold tracking-tight mb-3">
             The Optimal IELTS Speaking Formula
           </h2>
-          <p className="text-slate-300 text-sm leading-relaxed">
-            IELTS Speaking is not an IQ test; it is an assessment of structured communication and language adaptability. Using structured patterns like the <strong>PPF Chronological method</strong> or the <strong>OREO Academic formula</strong> can boost your lexical cohesion score past a Band 8.0 directly.
+          <p className="text-slate-300 text-sm leading-relaxed mb-4">
+            IELTS Speaking is not an IQ test; it is an assessment of structured communication and language adaptability. Using structured patterns like the <strong>PPF Chronological method</strong> or our proprietary <strong>Phnom Penh ORE System (Opinion, Reason, Example)</strong> directly elevates your coherence score past a Band 8.0.
           </p>
+          {onNavigateToOre && (
+            <button
+              type="button"
+              onClick={onNavigateToOre}
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-indigo-600 to-emerald-500 hover:opacity-95 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-lg shadow-indigo-600/20 transition cursor-pointer"
+            >
+              <span>Explore ORE Part 3 Interactive Lab</span>
+              <span>→</span>
+            </button>
+          )}
         </div>
       </motion.div>
 
@@ -120,11 +136,30 @@ export default function StrategyGuide() {
                     <span className="text-slate-300">{strat.goldenRule}</span>
                   </p>
                 </div>
+
+                {idx === 1 && (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowWorksheetModal(true)}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition cursor-pointer shadow-md"
+                    >
+                      <FileText className="w-4 h-4" />
+                      <span>Download / Print Part 2 Structure Worksheet PDF</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </motion.div>
           ))}
         </div>
       </div>
+
+      {/* Part 2 Structure Worksheet & PDF Modal */}
+      <Part2WorksheetModal
+        isOpen={showWorksheetModal}
+        onClose={() => setShowWorksheetModal(false)}
+      />
     </div>
   );
 }

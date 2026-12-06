@@ -128,56 +128,46 @@ export default function AdminHub() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             
-            {/* ABA Pay / KHQR Active Configuration Card */}
+            {/* ABA Pay / KHQR Configuration Card */}
             <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 shadow-xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-red-600/20 text-red-400 flex items-center justify-center font-bold">
+                  <div className="w-9 h-9 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center font-bold">
                     <QrCode className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-white text-sm">Bakong KHQR Active Setup</h3>
-                    <p className="text-[11px] text-slate-400">Direct Deposit to ABA Bank Account</p>
+                    <h3 className="font-bold text-white text-sm">Payment Gateway Status</h3>
+                    <p className="text-[11px] text-slate-400">ABA Pay / KHQR Integration</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase bg-emerald-950 text-emerald-300 border border-emerald-800">
-                  Active in App
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase bg-amber-950 text-amber-300 border border-amber-800">
+                  Deferred (Open Beta)
                 </span>
               </div>
 
               <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs space-y-2 text-slate-300">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Merchant Name:</span>
-                  <span className="text-slate-200 font-bold">PHNOM PENH IELTS ACADEMY</span>
+                  <span className="text-slate-400">Current Access Mode:</span>
+                  <span className="text-emerald-400 font-bold">Open Diagnostic Practice (Free)</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">ABA Account No.:</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-cyan-400 font-mono font-bold">001 849 203</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyAba}
-                      className="p-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-400 cursor-pointer"
-                    >
-                      {copiedAba ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                    </button>
-                  </div>
+                  <span className="text-slate-400">ABA Account Entry:</span>
+                  <span className="text-amber-400 font-mono font-bold">Not Entered Yet</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Pass Price:</span>
-                  <span className="text-emerald-400 font-bold font-mono">20,000 KHR ($5.00 USD)</span>
+                  <span className="text-slate-400">Student Paywall Gate:</span>
+                  <span className="text-slate-300">Bypassed / 1-Click Practice Activation</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Supported Apps:</span>
-                  <span className="text-slate-300">ABA Mobile, Bakong, Canadia, Acleda</span>
+                  <span className="text-slate-400">Future Ready:</span>
+                  <span className="text-slate-400">Bakong KHQR / ABA Mobile ready to plug in later</span>
                 </div>
               </div>
 
               <div className="text-[11px] text-slate-400 space-y-1.5 leading-relaxed bg-slate-950/60 p-3.5 rounded-xl border border-slate-850">
-                <strong className="text-slate-200 block text-xs">How you receive funds:</strong>
-                <p>1. When students finish their 3 free tests, they scan your QR code with ABA Mobile or any Bakong banking app.</p>
-                <p>2. Funds transfer instantly directly into your ABA Bank balance.</p>
-                <p>3. The student submits their transaction reference code or slip screenshot, instantly logging it below for easy audit.</p>
+                <strong className="text-slate-200 block text-xs">Current Platform State:</strong>
+                <p>• Students can take speaking mock tests and practice with the ORE Part 3 system without being blocked by an ABA transfer requirement.</p>
+                <p>• When you decide to activate live ABA collections in the future, you can simply add your ABA merchant number or custom QR code.</p>
               </div>
             </div>
 

@@ -53,8 +53,8 @@ export default function AuthGate() {
             <div className="flex gap-2.5 text-xs">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <div>
-                <strong className="text-slate-200">10-Test Practice Pass ($5 / 20,000 KHR)</strong>
-                <p className="text-[11px] text-slate-400 mt-0.5">Pay easily via Bakong KHQR or ABA Mobile app.</p>
+                <strong className="text-slate-200">ORE System (Part 3 Master Formula)</strong>
+                <p className="text-[11px] text-slate-400 mt-0.5">20 benchmark questions with speech dictation & native audio.</p>
               </div>
             </div>
 

@@ -8,8 +8,8 @@ import { useAuth } from '../context/AuthContext';
 import { ExamTimeline } from '../types';
 
 interface HeaderProps {
-  activeTab: 'exam' | 'strategy' | 'dashboard' | 'admin';
-  setActiveTab: (tab: 'exam' | 'strategy' | 'dashboard' | 'admin') => void;
+  activeTab: 'exam' | 'strategy' | 'ore' | 'dashboard' | 'admin';
+  setActiveTab: (tab: 'exam' | 'strategy' | 'ore' | 'dashboard' | 'admin') => void;
   overallBand: number;
 }
 
@@ -100,6 +100,22 @@ export default function Header({ activeTab, setActiveTab, overallBand }: HeaderP
             >
               <BookOpen className={`w-3.5 h-3.5 ${activeTab === 'strategy' ? 'text-cyan-400' : 'text-slate-400'}`} />
               Band Rubrics
+            </button>
+            <button
+              type="button"
+              id="nav-ore-tab"
+              onClick={() => setActiveTab('ore')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                activeTab === 'ore'
+                  ? 'bg-gradient-to-r from-amber-500/20 via-indigo-600/30 to-emerald-500/20 text-amber-300 shadow-sm border border-amber-500/40 ring-1 ring-amber-400/30'
+                  : 'text-slate-400 hover:text-amber-300'
+              }`}
+            >
+              <Sparkles className={`w-3.5 h-3.5 ${activeTab === 'ore' ? 'text-amber-400' : 'text-amber-500/80'}`} />
+              <span>ORE System</span>
+              <span className="text-[9px] font-mono px-1 py-0.2 bg-amber-500/20 text-amber-300 rounded font-bold">
+                P3
+              </span>
             </button>
             <button
               type="button"
@@ -245,6 +261,16 @@ export default function Header({ activeTab, setActiveTab, overallBand }: HeaderP
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>Rubrics</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('ore')}
+            className={`flex items-center gap-1 py-1 px-3 text-[11px] font-bold uppercase rounded-lg ${
+              activeTab === 'ore' ? 'text-amber-400 bg-slate-900 border border-amber-800' : 'text-slate-400'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>ORE Part 3</span>
           </button>
           <button
             type="button"

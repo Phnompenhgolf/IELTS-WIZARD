@@ -263,16 +263,15 @@ export const STRATEGY_STEPS = [
     goldenRule: "Never stop early! Speak until the countdown is completely green or the examiner interrupts."
   },
   {
-    title: "Part 3 Strategy: Abstract & Academic",
-    subtitle: "The OREO Method (Opinion, Reason, Example, Alternative/Opinion)",
-    details: "Part 3 moves away from 'you' and targets general, abstract, or societal issues. Do not speak about your personal routine. Speak about 'the public', 'societies', 'nations', or 'generations'.",
+    title: "Part 3 Strategy: The ORE System (Opinion, Reason, Example)",
+    subtitle: "The 3-Pillar Academic Speaking Formula (Band 7.5 - 9.0)",
+    details: "Part 3 moves away from 'you' and targets broad societal discourse. Master the Phnom Penh ORE Formula: [O] State a nuanced opinion, [R] explain the societal or economic reason, and [E] anchor with a tangible real-world example.",
     steps: [
-      { name: "O - Opinion", desc: "Present a clear viewpoint using advanced stance markers ('From my standpoint, it is highly arguable that...')." },
-      { name: "R - Reason", desc: "Provide societal or economic rationale ('This is primarily attributable to the rapid globalization trend...')." },
-      { name: "E - Example", desc: "Incorporate a broad, hypothetical or real example ('Take, for instance, contemporary Scandinavian policies regarding screen-time bounds...')." },
-      { name: "O - Alternative/Outcome", desc: "Conclude by stating the alternative scenario ('Conversely, should governments fail to intervene, we might witness further communal fragmentation...')." }
+      { name: "O - Nuanced Opinion", desc: "Present an analytical stance marker ('In my opinion, ... is not fixed', 'Generally speaking, it is fair to say that...'). Avoid simplistic yes/no answers." },
+      { name: "R - Causal Reason", desc: "Explain the underlying societal or economic rationale ('This could be attributed to...', 'The pressures of a fast-paced work culture, coupled with...')." },
+      { name: "E - Tangible Example", desc: "Ground your reason in concrete reality ('Steve Jobs, for instance...', 'Take, for instance, contemporary corporate workers...')." }
     ],
-    goldenRule: "Always speak broadly. Use formal academic vocabulary, passives, and conditional structures."
+    goldenRule: "Apply the ORE chain on every Part 3 prompt to guarantee Band 8+ structural coherence without awkward pauses."
   }
 ];
 

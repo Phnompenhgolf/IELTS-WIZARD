@@ -350,13 +350,7 @@ async function startServer() {
         coachingTrigger.triggered = false
 
         Determine Quota Notice:
-        - If newCompleted < 3:
-          quotaNotice = "You have completed ${newCompleted} of 3 free practice tests. Ready for your next mock test? Reply 'START' whenever you're ready!"
-        - If newCompleted >= 3 and not subscribed:
-          quotaNotice = "🎉 Congratulations on completing all 3 of your free mock tests!\\n\\nYour current trajectory is Band [Current], aiming for Band [Target]. To lock in this score before your exam, consistent daily simulation is critical.\\n\\n**Unlock the 10-Test Monthly Practice Pass for just $5.00 (20,000 KHR):**\\n- 10 complete IELTS Speaking mocks (Parts 1–3)\\n- Detailed grammar corrections & vocabulary upgrades\\n- Audio/text performance benchmarking\\n\\n📲 **To Upgrade via KHQR / ABA Pay:**\\nScan the QR code below or tap the link: [KHQR / ABA Pay]\\nOnce payment is complete, send a screenshot or transaction code here to instantly activate your 10 tests!"
-          (Replace [Current] and [Target] with the actual numbers).
-        - If already subscribed:
-          quotaNotice = "Your 10-test monthly pass is active (Test ${newCompleted} completed). Keep sharpening your responses to lock in Band ${targetBandNum}!"
+        - quotaNotice = "🎉 Test ${newCompleted} completed! You are making steady progress toward Band ${targetBandNum}. All practice tests and ORE Part 3 drills are currently unlocked for full diagnostic practice. Reply 'START' whenever you're ready for your next mock test!";
       `;
 
       const response = await ai.models.generateContent({
@@ -475,6 +469,153 @@ async function startServer() {
     }
   });
 
+  // API endpoint for evaluating IELTS Part 3 responses using the ORE (Opinion, Reason, Example) System
+  app.post("/api/grade-ore", async (req, res) => {
+    try {
+      const { question, transcript, targetBand, topic, structuredInput } = req.body;
+
+      if (!question) {
+        return res.status(400).json({ error: "Question is required." });
+      }
+
+      if (!transcript && !structuredInput) {
+        return res.status(400).json({ error: "Candidate response is required." });
+      }
+
+      let ai;
+      try {
+        ai = getGeminiClient();
+      } catch (err: any) {
+        return res.status(503).json({
+          error: "Gemini API key is not configured yet.",
+          message: err.message
+        });
+      }
+
+      const prompt = `
+        You are the Senior IELTS Speaking Examiner in Phnom Penh specializing in the ORE (Opinion, Reason, Example) System for IELTS Part 3.
+        
+        The ORE System is the definitive formula to score Band 7.5 to 9.0 in IELTS Part 3:
+        1. [O] Opinion: An immediate, sophisticated, nuanced viewpoint utilizing analytical stance markers (e.g. "Generally speaking, it's fair to say...", "That's a tricky question. While I believe..., I think..."). Avoid binary, simple Yes/No statements.
+        2. [R] Reason: The structural justification addressing societal, economic, cultural, or psychological mechanisms (e.g., "This could be attributed to...", "The pressures of a fast-paced work culture, coupled with...").
+        3. [E] Example: A concrete, tangible anchor (real-world case study, notable person like Steve Jobs / Nelson Mandela, specific social habit, or illustrative scenario).
+
+        Candidate Diagnostic Info:
+        - Target Band: ${targetBand || 7.0}
+        - Part 3 Question: "${question}"
+        - Topic: "${topic || "General Part 3"}"
+        ${structuredInput ? `- Structured Input Provided:
+          * Opinion submitted: "${structuredInput.opinion || ''}"
+          * Reason submitted: "${structuredInput.reason || ''}"
+          * Example submitted: "${structuredInput.example || ''}"` : ''}
+        - Candidate's Speech Transcript / Text: "${transcript || ''}"
+
+        Task:
+        1. Dissect the candidate's answer into the 3 components of the ORE system.
+        2. Grade each component (Opinion, Reason, Example) on IELTS half-band scales (1.0 - 9.0).
+        3. Calculate the overall Part 3 Band score according to official Cambridge rounding rules.
+        4. Provide actionable critiques and Band 8.5/9.0 rewrites for each letter (O, R, E).
+        5. Extract 3 high-value C1/C2 collocations related to the topic.
+        6. Provide an inspiring, examiner-calibrated summary feedback note.
+      `;
+
+      const response = await ai.models.generateContent({
+        model: "gemini-3.8-flash",
+        contents: prompt,
+        config: {
+          systemInstruction: "You are the Lead Phnom Penh IELTS Speaking Examiner. Evaluate strictly using the ORE (Opinion, Reason, Example) framework. Output valid JSON.",
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              scores: {
+                type: Type.OBJECT,
+                properties: {
+                  opinionBand: { type: Type.NUMBER, description: "Band for Opinion (1-9)" },
+                  reasonBand: { type: Type.NUMBER, description: "Band for Reason (1-9)" },
+                  exampleBand: { type: Type.NUMBER, description: "Band for Example (1-9)" },
+                  overallBand: { type: Type.NUMBER, description: "Overall Part 3 Band score (1-9)" }
+                },
+                required: ["opinionBand", "reasonBand", "exampleBand", "overallBand"]
+              },
+              opinionBreakdown: {
+                type: Type.OBJECT,
+                properties: {
+                  detectedText: { type: Type.STRING, description: "The part of the student's text acting as their opinion" },
+                  status: { type: Type.STRING, enum: ["Needs Stance", "Adequate", "Band 8+ Nuanced"] },
+                  critique: { type: Type.STRING, description: "Critique of their opinion formulation" },
+                  band8Rewrite: { type: Type.STRING, description: "Native Band 8.5/9.0 rewrite of the opinion" }
+                },
+                required: ["detectedText", "status", "critique", "band8Rewrite"]
+              },
+              reasonBreakdown: {
+                type: Type.OBJECT,
+                properties: {
+                  detectedText: { type: Type.STRING, description: "The part of the student's text acting as their reason" },
+                  status: { type: Type.STRING, enum: ["Superficial", "Reasonable", "Academic & Societal"] },
+                  critique: { type: Type.STRING, description: "Critique of their causal explanation" },
+                  recommendedConnectors: { 
+                    type: Type.ARRAY, 
+                    items: { type: Type.STRING },
+                    description: "Advanced cohesive connectors they should use"
+                  }
+                },
+                required: ["detectedText", "status", "critique", "recommendedConnectors"]
+              },
+              exampleBreakdown: {
+                type: Type.OBJECT,
+                properties: {
+                  detectedText: { type: Type.STRING, description: "The part of the student's text acting as their example" },
+                  status: { type: Type.STRING, enum: ["Missing/Weak", "Personal Story", "Tangible Real-World Anchor"] },
+                  critique: { type: Type.STRING, description: "Critique of the example" },
+                  recommendedIllustration: { type: Type.STRING, description: "Ideal Band 8.5/9.0 concrete example" }
+                },
+                required: ["detectedText", "status", "critique", "recommendedIllustration"]
+              },
+              keyCollocations: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    term: { type: Type.STRING },
+                    definition: { type: Type.STRING }
+                  },
+                  required: ["term", "definition"]
+                }
+              },
+              examinerFeedback: { type: Type.STRING },
+              modelOreAnswer: { type: Type.STRING, description: "Full Band 9.0 ORE synthesized model answer" }
+            },
+            required: [
+              "scores",
+              "opinionBreakdown",
+              "reasonBreakdown",
+              "exampleBreakdown",
+              "keyCollocations",
+              "examinerFeedback",
+              "modelOreAnswer"
+            ]
+          }
+        }
+      });
+
+      const responseText = response.text;
+      if (!responseText) {
+        return res.status(500).json({ error: "Empty response from ORE evaluation engine." });
+      }
+
+      const oreResult = JSON.parse(responseText.trim());
+      res.json(oreResult);
+
+    } catch (error: any) {
+      console.error("ORE grading error:", error);
+      res.status(500).json({
+        error: "Failed to grade ORE response.",
+        details: error.message || error
+      });
+    }
+  });
+
   // In-memory payment logs for developer audit
   const paymentLogs: Array<{
     id: string;
@@ -500,13 +641,7 @@ async function startServer() {
   app.post("/api/verify-khqr-payment", async (req, res) => {
     try {
       const { transactionCode, studentName, targetBand } = req.body;
-      const code = (transactionCode || "").trim().toUpperCase();
-
-      if (!code || code.length < 4) {
-        return res.status(400).json({
-          error: "Please enter a valid ABA Pay or Bakong KHQR transaction reference or slip code."
-        });
-      }
+      const code = (transactionCode || "BETA-ACTIVATION").trim().toUpperCase();
 
       const target = targetBand || 7.0;
 
@@ -523,17 +658,17 @@ async function startServer() {
         type: 'KHQR_ABA',
         transactionCode: code,
         studentName: studentName || 'Student',
-        amount: '$5.00 / 20,000 KHR',
+        amount: 'Free Practice Access',
         status: 'verified',
         timestamp: Date.now()
       };
       paymentLogs.unshift(record);
 
-      // Simulated bank verification approval
+      // Instant practice pass activation
       res.json({
         success: true,
         transactionId: code,
-        message: `Payment verified! Your 10-test monthly pass is now active. Let's get to work on hitting Band ${target}. Say 'START' for Test 4.`,
+        message: `Practice pass activated! Let's get to work on hitting Band ${target}. Reply 'START' whenever you are ready!`,
         activatedAt: Date.now()
       });
     } catch (error: any) {

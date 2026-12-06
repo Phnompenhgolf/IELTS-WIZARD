@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import ExamRoom from './components/ExamRoom';
 import StrategyGuide from './components/StrategyGuide';
+import OreSystemMaster from './components/OreSystemMaster';
 import CumulativeDashboard from './components/CumulativeDashboard';
 import AdminHub from './components/AdminHub';
 import AuthGate from './components/AuthGate';
@@ -23,7 +24,7 @@ const defaultStats: CumulativeStats = {
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'exam' | 'strategy' | 'dashboard' | 'admin'>('exam');
+  const [activeTab, setActiveTab] = useState<'exam' | 'strategy' | 'ore' | 'dashboard' | 'admin'>('exam');
   const [stats, setStats] = useState<CumulativeStats>(defaultStats);
   const [historyLogs, setHistoryLogs] = useState<any[]>([]);
   const { user, studentProfile, pastTests, saveTestToFirebase, loading } = useAuth();
@@ -214,7 +215,19 @@ export default function App() {
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.18 }}
             >
-              <StrategyGuide />
+              <StrategyGuide onNavigateToOre={() => setActiveTab('ore')} />
+            </motion.section>
+          )}
+
+          {activeTab === 'ore' && (
+            <motion.section
+              key="ore-layout"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.18 }}
+            >
+              <OreSystemMaster />
             </motion.section>
           )}
 

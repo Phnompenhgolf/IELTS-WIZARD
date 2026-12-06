@@ -4,12 +4,13 @@ import { ExamQuestion, QuestionFeedback, FullTestEvaluation, CurrentStage, ExamT
 import {
   Mic, MicOff, Play, Pause, Square, ArrowRight, CheckCircle2,
   AlertTriangle, RefreshCw, HelpCircle, Loader2, Sparkles, BookOpen, Clock, Heart, Volume2, Plus,
-  CreditCard, Lock, Shield, X, Check, QrCode, MessageSquare, Send, ExternalLink, Calendar, User, Target
+  CreditCard, Lock, Shield, X, Check, QrCode, MessageSquare, Send, ExternalLink, Calendar, User, Target, FileText
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import KhqrPaymentModal from './KhqrPaymentModal';
 import CoachingBookingModal from './CoachingBookingModal';
+import Part2WorksheetModal from './Part2WorksheetModal';
 
 interface ExamRoomProps {
   onFeedbackSaved: (log: {
@@ -30,7 +31,8 @@ export default function ExamRoom({ onFeedbackSaved, onTestCompleted }: ExamRoomP
     currentStage, 
     updateUserState, 
     setCurrentStage, 
-    saveTestToFirebase 
+    saveTestToFirebase,
+    upgradeToPremium 
   } = useAuth();
 
   // Selected scenario
@@ -84,6 +86,9 @@ export default function ExamRoom({ onFeedbackSaved, onTestCompleted }: ExamRoomP
 
   // Telegram coaching consultation modal
   const [showCoachingModal, setShowCoachingModal] = useState(false);
+
+  // Part 2 Structure Worksheet & PDF Modal
+  const [showPart2Worksheet, setShowPart2Worksheet] = useState(false);
 
   // Web Speech refs
   const recognitionRef = useRef<any>(null);
@@ -828,9 +833,19 @@ export default function ExamRoom({ onFeedbackSaved, onTestCompleted }: ExamRoomP
               ) : null}
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                  Scratchpad (Keywords / PPF Timeline notes):
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-400">
+                    Scratchpad (Keywords / PPF notes):
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowPart2Worksheet(true)}
+                    className="text-[11px] font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20"
+                  >
+                    <FileText className="w-3 h-3" />
+                    <span>Structure Worksheet PDF</span>
+                  </button>
+                </div>
                 <textarea
                   rows={4}
                   value={part2Notes}
@@ -954,10 +969,26 @@ export default function ExamRoom({ onFeedbackSaved, onTestCompleted }: ExamRoomP
                     <span>Repeat Question</span>
                   </button>
                   <span className="text-slate-600">•</span>
-                  <span className="text-[11px] text-slate-400 font-mono">
-                    OREO Method: Opinion • Societal Reason • Broad Example • Alternative
+                  <span className="text-[11px] text-amber-300 font-mono font-semibold">
+                    ORE System: [O]pinion • [R]eason • [E]xample
                   </span>
                 </div>
+              </div>
+            </div>
+
+            {/* ORE Reminder Card */}
+            <div className="mt-4 pt-4 border-t border-purple-900/30 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              <div className="bg-amber-950/30 border border-amber-500/20 rounded-xl p-2.5">
+                <span className="text-amber-400 font-bold block mb-0.5">[O]pinion Stance</span>
+                <span className="text-slate-300">"In my view..." / "Generally speaking, it's fair to say..."</span>
+              </div>
+              <div className="bg-sky-950/30 border border-sky-500/20 rounded-xl p-2.5">
+                <span className="text-sky-400 font-bold block mb-0.5">[R]eason (Why)</span>
+                <span className="text-slate-300">"This is primarily attributable to..." / "The underlying cause..."</span>
+              </div>
+              <div className="bg-emerald-950/30 border border-emerald-500/20 rounded-xl p-2.5">
+                <span className="text-emerald-400 font-bold block mb-0.5">[E]xample (Proof)</span>
+                <span className="text-slate-300">"For instance, take the case of..." / "A prime example is..."</span>
               </div>
             </div>
           </div>
@@ -1256,46 +1287,41 @@ export default function ExamRoom({ onFeedbackSaved, onTestCompleted }: ExamRoomP
                   </div>
                 </div>
               ) : !isSubscribed ? (
-                /* 3 Tests Completed & Not Subscribed -> Trigger Paywall */
-                <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-red-950/30 border-2 border-red-500/50 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl">
+                /* 3+ Tests Completed -> Open Beta Continues smoothly */
+                <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-indigo-500/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl">
                   <div className="space-y-2">
-                    <span className="text-xl">🎉</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">🎉</span>
+                      <span className="text-xs font-mono font-bold uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded">
+                        Phnom Penh Open Access
+                      </span>
+                    </div>
                     <h4 className="text-lg sm:text-xl font-black text-white font-sans tracking-tight">
-                      Congratulations on completing all 3 of your free mock tests!
+                      Congratulations on completing Test {completedTests}!
                     </h4>
                     <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
-                      Your current trajectory is Band <span className="text-cyan-400 font-bold">{evaluationResult.overallBand.toFixed(1)}</span>, aiming for Band <span className="text-cyan-400 font-bold">{targetBand.toFixed(1)}</span>. To lock in this score before your exam, consistent daily simulation is critical.
+                      Your current trajectory is Band <span className="text-cyan-400 font-bold">{evaluationResult.overallBand.toFixed(1)}</span>, aiming for Band <span className="text-cyan-400 font-bold">{targetBand.toFixed(1)}</span>. Full practice access is open for you to continue testing.
                     </p>
                   </div>
 
-                  <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
-                    <div className="font-bold text-white text-sm">
-                      Unlock the 10-Test Monthly Practice Pass for just $5.00 (20,000 KHR):
+                  <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="space-y-1 text-left text-xs">
+                      <div className="font-bold text-slate-200">Keep sharpening your fluency & ORE Part 3 skills</div>
+                      <p className="text-slate-400 text-[11px]">
+                        Continue straight to your next Cambridge simulation.
+                      </p>
                     </div>
-                    <ul className="space-y-1.5 text-slate-300">
-                      <li className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>10 complete IELTS Speaking mocks (Parts 1–3)</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Detailed grammar corrections & vocabulary upgrades</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Audio/text performance benchmarking</span>
-                      </li>
-                    </ul>
-                  </div>
 
-                  <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => setShowPaymentModal(true)}
-                      className="w-full sm:w-auto py-3.5 px-8 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-red-600/30 transition flex items-center justify-center gap-2 cursor-pointer"
+                      onClick={() => {
+                        upgradeToPremium().catch(() => {});
+                        handleStartNextTest();
+                      }}
+                      className="w-full sm:w-auto py-3.5 px-8 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-cyan-500/20 transition flex items-center justify-center gap-2 cursor-pointer shrink-0"
                     >
-                      <QrCode className="w-4 h-4" />
-                      <span>Upgrade via Bakong KHQR / ABA Pay (20,000 KHR / $5.00) 🇰🇭</span>
+                      <span>START Test {completedTests + 1}</span>
+                      <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -1351,6 +1377,15 @@ export default function ExamRoom({ onFeedbackSaved, onTestCompleted }: ExamRoomP
         isOpen={showCoachingModal}
         onClose={() => setShowCoachingModal(false)}
         currentBand={evaluationResult?.overallBand}
+      />
+
+      {/* Part 2 Structure Worksheet & PDF Modal */}
+      <Part2WorksheetModal
+        isOpen={showPart2Worksheet}
+        onClose={() => setShowPart2Worksheet(false)}
+        initialTopicTitle={currentScenario.part2CueCard.title}
+        initialBullets={currentScenario.part2CueCard.bulletPoints}
+        onApplyNotesToScratchpad={(notes) => setPart2Notes(notes)}
       />
     </div>
   );
